@@ -70,8 +70,8 @@ void note(const std::string &text) {
 
 void optimised(std::uintmax_t before, std::uintmax_t after) {
   const auto saved = static_cast<int>(100.0 * (before - after) / before + 0.5);
-  std::cerr << "  " << paint(GREEN, "✓") << " optimised  " << human_size(before)
-            << " -> " << human_size(after)
+  std::cerr << "  " << paint(GREEN, "✔") << " optimised  " << human_size(before)
+            << " ➜ " << human_size(after)
             << paint(DIM, "  (" + std::to_string(saved) + "% smaller)") << '\n';
 }
 
@@ -109,7 +109,7 @@ void result(const UploadResult &result) {
     return;
   }
 
-  std::cerr << "  " << paint(GREEN, "✓") << " uploaded   "
+  std::cerr << "  " << paint(GREEN, "✔") << " uploaded   "
             << text_of(body, "filePath");
   const auto width = body.find("width");
   const auto height = body.find("height");
