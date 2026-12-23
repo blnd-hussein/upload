@@ -18,15 +18,15 @@ int main(int argc, char **argv) {
 
     std::optional<Optimiser> optimiser;
     if (args.optimise)
-      optimiser.emplace();
+      optimiser.emplace(cfg.quality);
 
     Uploader uploader(cfg.api_key);
     const std::size_t failures = upload_all(
       uploader,
       args.files,
       args.folder.value_or(cfg.upload_path),
-      args.name, optimiser ? &*optimiser : nullptr
-    );
+      args.name,
+      optimiser ? &*optimiser : nullptr);
 
     if (failures > 0) {
       std::cerr << failures << " file(s) not uploaded\n";

@@ -1,8 +1,10 @@
 #include "../inlcude/upload/config.hpp"
 
 #include <cctype>
+#include <charconv>
 #include <cstdlib>
 #include <fstream>
+#include <stdexcept>
 
 namespace fs = std::filesystem;
 
@@ -53,6 +55,17 @@ fs::path config_file_path() {
   return {};
 }
 
+int parse_quality(const std::string &text) {
+  int value = 0;
+  const char *end = text.data() + text.size();
+  const auto [ptr, ec] = std::from_chars(text.data(), end, value);
+  if (ec != std::errc{} || ptr != end || value < 0 || value > 100) {
+    throw std::runtime_error(
+        "quality must be a whole number from 0 to 100, got \"" + text + "\"");
+  }
+  return value;
+}
+
 } // namespace
 
 Config load_config() {
@@ -81,6 +94,8 @@ Config load_config() {
       cfg.api_key = val;
     } else if (key == "upload_path") {
       cfg.upload_path = val;
+    } else if (key == "quality") {
+      cfg.quality = parse_quality(val);
     }
   }
   return cfg;

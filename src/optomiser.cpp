@@ -17,8 +17,6 @@ namespace fs = std::filesystem;
 
 namespace {
 
-const char *const QUALITY = "60";
-
 bool run(std::vector<std::string> args) {
   std::vector<char *> argv;
   for (auto &arg : args)
@@ -47,7 +45,7 @@ bool run(std::vector<std::string> args) {
 
 } // namespace
 
-Optimiser::Optimiser() {
+Optimiser::Optimiser(int quality) : quality_(std::to_string(quality)) {
   if (!run({"avifenc", "--version"})) {
     throw std::runtime_error("--optimise needs avifenc on your PATH");
   }
@@ -71,7 +69,7 @@ bool Optimiser::can_convert(const fs::path &path) {
 std::optional<fs::path> Optimiser::to_avif(const fs::path &input) {
   const fs::path output = dir_ / (std::to_string(count_++) + ".avif");
 
-  if (!run({"avifenc", "-q", QUALITY, fs::absolute(input).string(),
+  if (!run({"avifenc", "-q", quality_, fs::absolute(input).string(),
             output.string()})) {
     return std::nullopt;
   }

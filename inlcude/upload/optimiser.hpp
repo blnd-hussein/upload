@@ -2,10 +2,11 @@
 #include <cstddef>
 #include <filesystem>
 #include <optional>
+#include <string>
 
 class Optimiser {
 public:
-  Optimiser();
+  explicit Optimiser(int quality);
   ~Optimiser();
 
   Optimiser(const Optimiser &) = delete;
@@ -18,5 +19,6 @@ public:
 
 private:
   std::filesystem::path dir_;
+  std::string quality_;
   std::size_t count_ = 0;
 };
