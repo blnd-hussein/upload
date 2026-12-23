@@ -7,12 +7,13 @@ A small command-line tool for uploading images to [ImageKit](https://imagekit.io
 - A C++17 compiler and `make`
 - libcurl development files
 - [argparse](https://github.com/p-ranav/argparse)
+- [nlohmann/json](https://github.com/nlohmann/json)
 - `avifenc`, only for `--optimise`
 
 On Fedora:
 
 ```sh
-sudo dnf install gcc-c++ make git libcurl-devel libavif-tools
+sudo dnf install gcc-c++ make git libcurl-devel json-devel libavif-tools
 ```
 
 ## Build
@@ -106,6 +107,7 @@ upload --optimise holiday/*.jpg
 - **File types:** `jpg`, `jpeg`, `png`, `webp`, `avif`, `bmp` and `raw`, checked by extension.
 - **Naming:** with `--name` and several files, `_1`, `_2` and so on are added. ImageKit also adds a unique suffix by default.
 - **Optimising:** other formats are uploaded unchanged, as is the original when the AVIF isn't smaller. A file that fails to convert isn't uploaded.
+- **Output:** progress goes to stderr and uploaded URLs to stdout, so `url=$(upload photo.png)` captures just the URL. Set `NO_COLOR` to turn colours off.
 - **Exit status:** `0` if every file was uploaded, `1` otherwise.
 
 ## Project layout
@@ -118,4 +120,5 @@ upload --optimise holiday/*.jpg
 | `src/naming.*` | File type check and upload names |
 | `src/optimiser.*` | AVIF conversion |
 | `src/uploader.*` | ImageKit request |
+| `src/console.*` | Terminal output |
 | `src/batch.*` | Processes the file list |

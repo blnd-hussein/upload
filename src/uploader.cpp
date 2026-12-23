@@ -32,7 +32,6 @@ Uploader::Uploader(const std::string& api_key) {
   curl_easy_setopt(curl_, CURLOPT_PASSWORD, "");
   curl_easy_setopt(curl_, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
   curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, write_cb);
-  // Give up on a dead connection or a transfer stalled for 60 seconds.
   curl_easy_setopt(curl_, CURLOPT_CONNECTTIMEOUT, 30L);
   curl_easy_setopt(curl_, CURLOPT_LOW_SPEED_LIMIT, 1L);
   curl_easy_setopt(curl_, CURLOPT_LOW_SPEED_TIME, 60L);
@@ -64,13 +63,10 @@ UploadResult Uploader::upload(const std::filesystem::path& file,
 
   const CURLcode res = curl_easy_perform(curl_);
   if (res != CURLE_OK) {
-    return {false, std::string("curl error: ") + curl_easy_strerror(res)};
+    return {false, 0, curl_easy_strerror(res)};
   }
 
   long status = 0;
   curl_easy_getinfo(curl_, CURLINFO_RESPONSE_CODE, &status);
-  if (status < 200 || status >= 300) {
-    return {false, "Upload failed (HTTP " + std::to_string(status) + "): " + response};
-  }
-  return {true, response};
+  return {status >= 200 && status < 300, status, response};
 }

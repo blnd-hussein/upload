@@ -1,8 +1,8 @@
 #include "../inlcude/upload/batch.hpp"
 
 #include "../inlcude/upload/naming.hpp"
+#include "../inlcude/upload/console.hpp"
 #include <filesystem>
-#include <iostream>
 #include <optional>
 #include <system_error>
 
@@ -17,8 +17,7 @@ struct Payload {
 
 std::optional<Payload> optimise(Optimiser &optimiser, const Payload &original) {
   if (!Optimiser::can_convert(original.file)) {
-    std::cout << "Not optimising " << original.file.filename()
-              << ": only JPEG and PNG can be converted\n";
+    console::note("not optimised: only JPEG and PNG can be converted");
     return original;
   }
 
@@ -29,13 +28,11 @@ std::optional<Payload> optimise(Optimiser &optimiser, const Payload &original) {
   const auto before = fs::file_size(original.file);
   const auto after = fs::file_size(*avif);
   if (after >= before) {
-    std::cout << "AVIF is not smaller, keeping " << original.file.filename()
-              << '\n';
+    console::note("AVIF is not smaller, keeping the original");
     return original;
   }
 
-  std::cout << "Optimised " << original.file.filename() << ": " << before
-            << " -> " << after << " bytes\n";
+  console::optimised(before, after);
   return Payload{*avif,
                  fs::path(original.name).replace_extension(".avif").string()};
 }
@@ -47,23 +44,21 @@ std::size_t upload_all(Uploader &uploader,
                        const std::string &folder,
                        const std::string &custom_name, Optimiser *optimiser) {
   const bool multiple = files.size() > 1;
-  if (multiple && !custom_name.empty()) {
-    std::cerr << "Warning: --name passed with multiple files; appending _1, "
-                 "_2, ...\n";
-  }
 
   std::size_t failures = 0;
   std::size_t index = 0;
   for (const auto &raw_path : files) {
     const fs::path path(raw_path);
-    std::error_code ec;
+    console::file(path);
+
+    std::error_code ec; // a bad path must not abort the rest of the batch
     if (!fs::is_regular_file(path, ec)) {
-      std::cerr << "Skipping missing or non-regular file: " << path << '\n';
+      console::error("skipped: not found, or not a regular file");
       ++failures;
       continue;
     }
     if (!is_supported_image(path)) {
-      std::cerr << "Ignoring invalid file: " << path << '\n';
+      console::error("skipped: not a supported image type");
       ++failures;
       continue;
     }
@@ -73,27 +68,21 @@ std::size_t upload_all(Uploader &uploader,
     if (optimiser) {
       const auto optimised = optimise(*optimiser, payload);
       if (!optimised) {
-        std::cerr << "Optimising failed, not uploaded: " << path << '\n';
+        console::error("not uploaded: optimising failed");
         ++failures;
         continue;
       }
       payload = *optimised;
     }
 
-    std::cout << "Uploading " << path.filename() << " as " << payload.name;
-    if (!folder.empty()) {
-      std::cout << " -> " << folder;
-    }
-    std::cout << '\n';
-
+    console::uploading();
     const UploadResult result =
         uploader.upload(payload.file, payload.name, folder);
-    if (result.ok) {
-      std::cout << result.message << '\n';
-    } else {
-      std::cerr << result.message << '\n';
+    console::result(result);
+    if (!result.ok)
       ++failures;
-    }
   }
+
+  console::summary(files.size() - failures, failures);
   return failures;
 }

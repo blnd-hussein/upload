@@ -6,8 +6,10 @@
 
 #include <iostream>
 #include <optional>
+#include <iostream>
+#include <optional>
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
   try {
     const CliArgs args = parse_cli(argc, argv);
     const Config cfg = load_config();
@@ -17,8 +19,7 @@ int main(int argc, char **argv) {
     }
 
     std::optional<Optimiser> optimiser;
-    if (args.optimise)
-      optimiser.emplace(cfg.quality);
+    if (args.optimise) optimiser.emplace(cfg.quality);
 
     Uploader uploader(cfg.api_key);
     const std::size_t failures = upload_all(
@@ -28,13 +29,8 @@ int main(int argc, char **argv) {
       args.name,
       optimiser ? &*optimiser : nullptr);
 
-    if (failures > 0) {
-      std::cerr << failures << " file(s) not uploaded\n";
-      return 1;
-    }
-    
-    return 0;
-  } catch (const std::exception &err) {
+    return failures > 0 ? 1 : 0;
+  } catch (const std::exception& err) {
     std::cerr << err.what() << '\n';
     return 1;
   }

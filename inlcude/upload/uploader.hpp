@@ -5,22 +5,22 @@
 
 struct UploadResult {
   bool ok = false;
-  std::string message; // response body on success, error text on failure
+  long status = 0;
+  std::string body;
 };
 
-// Owns the libcurl handle and reuses it (and its connection) across uploads.
 class Uploader {
- public:
-  explicit Uploader(const std::string& api_key);
+public:
+  explicit Uploader(const std::string &api_key);
   ~Uploader();
 
-  Uploader(const Uploader&) = delete;
-  Uploader& operator=(const Uploader&) = delete;
+  Uploader(const Uploader &) = delete;
+  Uploader &operator=(const Uploader &) = delete;
 
-  UploadResult upload(const std::filesystem::path& file,
-                      const std::string& remote_name,
-                      const std::string& folder);
+  UploadResult upload(const std::filesystem::path &file,
+                      const std::string &remote_name,
+                      const std::string &folder);
 
- private:
-  CURL* curl_ = nullptr;
+private:
+  CURL *curl_ = nullptr;
 };
