@@ -31,6 +31,27 @@ make
 
 The binary is written to `bin/upload`. Run `make clean` to remove `bin/` and `build/`.
 
+## Install
+
+To make `upload` available everywhere, build first, then install to `/usr/local/bin`:
+
+```sh
+make
+sudo make install
+```
+
+To install for your user only, without `sudo`:
+
+```sh
+make install PREFIX="$HOME/.local"
+```
+
+This needs `~/.local/bin` on your `PATH`.
+
+To remove it, run `sudo make uninstall`, or `make uninstall PREFIX="$HOME/.local"` for a user install.
+
+The config file is per user, so run `upload` itself without `sudo`.
+
 ## Configuration
 
 Create `~/.config/upload/upload.conf` (or `$XDG_CONFIG_HOME/upload/upload.conf`):
@@ -71,11 +92,13 @@ upload [options] files...
 
 ### Examples
 
+If you haven’t installed it, use `bin/upload` instead of `upload`.
+
 ```sh
-bin/upload photo.png
-bin/upload -p /blog cover.jpg diagram.png
-bin/upload -n hero photo.jpg
-bin/upload --optimise holiday/*.jpg
+upload photo.png
+upload -p /blog cover.jpg diagram.png
+upload -n hero photo.jpg
+upload --optimise holiday/*.jpg
 ```
 
 ## Behaviour

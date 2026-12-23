@@ -2,11 +2,14 @@ CXXFLAGS ?= -O2 -Wall -Wextra
 CPPFLAGS += -I. -MMD -MP
 LDLIBS   += -lcurl
 
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+
 TARGET := bin/upload
 SRCS   := $(wildcard src/*.cpp)
 OBJS   := $(SRCS:src/%.cpp=build/%.o)
 
-.PHONY: all clean
+.PHONY: all clean install uninstall
 
 all: $(TARGET)
 
@@ -18,6 +21,12 @@ build/%.o: src/%.cpp | build
 
 bin build:
 	mkdir -p $@
+
+install: $(TARGET)
+	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/upload
+
+uninstall:
+	rm -f $(DESTDIR)$(BINDIR)/upload
 
 clean:
 	rm -rf bin build
